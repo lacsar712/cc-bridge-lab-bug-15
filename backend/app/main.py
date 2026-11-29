@@ -272,6 +272,9 @@ def api_help(request: web.Request):
 def _register_swinv(app):
     app.router.add_get("/api/swinv/看板", api_swinv_board)
     app.router.add_post("/api/swinv/动作", api_swinv_action)
+    app.router.add_get("/api/swinv/对账", api_swinv_reconcile)
+    app.router.add_post("/api/swinv/切流", api_swinv_cutover)
+    app.router.add_post("/api/swinv/双写", api_swinv_dualwrite)
 
 
 def 创建应用() -> web.Application:
@@ -310,7 +313,9 @@ def 创建应用() -> web.Application:
     app.router.add_post("/api/rules", api_rule_set)
     app.router.add_get("/api/fixtures", api_fixtures)
     app.router.add_get("/api/help", api_help)
+    app.add_static = app.router.add_static
     app.router.add_static("/static/", path=str(静态目录), name="static")
+    _register_swinv(app)
     return app
 
 
@@ -334,4 +339,24 @@ async def api_swinv_action(request):
     _需登录(request)
     body = await _body(request)
     return _json(_m.commit_action(body))
+
+
+async def api_swinv_reconcile(request):
+    from app.services import swinv as _m
+    _需登录(request)
+    return _json(_m.双轨对账())
+
+
+async def api_swinv_cutover(request):
+    from app.services import swinv_cutover as _cut
+    _需登录(request)
+    body = await _body(request)
+    return _json(_cut.append_cutover(int(body.get("ref_id", 0)), str(body.get("note", ""))))
+
+
+async def api_swinv_dualwrite(request):
+    from app.services import swinv_dualwrite as _dual
+    _需登录(request)
+    body = await _body(request)
+    return _json(_dual.apply_dualwrite(str(body.get("note", ""))))
 

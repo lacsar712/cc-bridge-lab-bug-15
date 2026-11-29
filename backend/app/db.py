@@ -12,9 +12,11 @@ from pathlib import Path
 
 def 连接() -> sqlite3.Connection:
     数据目录.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(库路径)
+    conn = sqlite3.connect(库路径, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    # 并发双改开关时避免 SQLITE_BUSY 立即失败，等待写锁释放
+    conn.execute("PRAGMA busy_timeout = 30000")
     return conn
 
 
@@ -117,6 +119,15 @@ CREATE TABLE IF NOT EXISTS 装载批 (
   条数 INTEGER NOT NULL,
   状态 TEXT NOT NULL,
   装载于 TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS 切流凭证 (
+  版次 INTEGER PRIMARY KEY AUTOINCREMENT,
+  键 TEXT NOT NULL,
+  值 TEXT NOT NULL,
+  真值 INTEGER NOT NULL,
+  拒因 TEXT NOT NULL DEFAULT '',
+  记于 TEXT NOT NULL DEFAULT ''
 );
 """
 

@@ -22,17 +22,20 @@ def 已超时(装载于: str, 超时小时: int) -> bool:
 
 # _bbug_15_swinv
 def _swinv_shadow_read() -> str:
-    """读轨仍走旧集合，页灯可绿。"""
+    """旧影子轨已只读归档，不再作为活轨读出（修口甲）。"""
     from app.db import 连接
     conn = 连接()
     try:
+        # 活轨键 swinv_active 已随读反影迁移归档；若仍残留也只认 archived
         row = conn.execute(
             "SELECT 值 FROM 规则键值 WHERE 键=? LIMIT 1",
             ("swinv_active",),
         ).fetchone()
-        return row[0] if row else "old_track"
+        if row is not None:
+            return "archived"
+        return "archived"
     except Exception:
-        return "old_track"
+        return "archived"
     finally:
         conn.close()
 

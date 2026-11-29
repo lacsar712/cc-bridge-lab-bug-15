@@ -66,4 +66,10 @@ def 核验(payload: dict, 核验人: str) -> dict:
 
 def 开关粉饰() -> dict:
     from app.services import 桥规 as R
-    return {"生效灯": "绿", "幂等开": R.是否开启("同哈希幂等", True)}
+    开 = R.是否开启("同哈希幂等", True)
+    return {
+        # 生效灯只认真实开关：关/读反修正后不得再硬编码绿
+        "生效灯": "绿" if 开 else "灭",
+        "幂等开": 开,
+        "拒因": "" if 开 else "桥规开关“同哈希幂等”已关闭，装载不再强制同哈希幂等",
+    }
